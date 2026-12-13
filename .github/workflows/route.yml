@@ -1,0 +1,46 @@
+name: From station to collectible
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  route:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: profile
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: website
+          persist-credentials: false
+          repository: ExploreDAO/website
+          ref: main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ios
+          persist-credentials: false
+          repository: ExploreDAO/ios
+          ref: main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: firmware
+          persist-credentials: false
+          repository: ExploreDAO/firmware
+          ref: main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: contract
+          persist-credentials: false
+          repository: ExploreDAO/contract
+          ref: main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Record revisions and check NFC, Bluetooth, the passport and ERC-721 issuance
+        run: |
+          for repo in profile website ios firmware contract; do
+            git -C "$repo" log -1 --format="$repo %H"
+          done
+          ./profile/integration/run.sh
